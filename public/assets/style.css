@@ -40,3 +40,23 @@ body {
     .header__inner { flex-direction: column; gap: 8px; }
     .nav a { margin: 0 8px; }
 }
+
+/* каталог */
+.filters { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; }
+.filters__row { margin: 6px 0; }
+.filters__label { color: #6b7280; margin-right: 8px; }
+.chip { display: inline-block; padding: 4px 12px; margin: 2px; border-radius: 16px; background: #eef2ff; color: #315efb; text-decoration: none; font-size: 14px; }
+.chip:hover { background: #dbe3ff; }
+.chip--active { background: #315efb; color: #fff; }
+
+.count { color: #6b7280; }
+.card__category { margin: 0 0 4px; font-size: 13px; color: #6b7280; }
+.card h3 a { color: #1f2937; text-decoration: none; }
+.card h3 a:hover { color: #315efb; }
+.cards .card { flex: 1 1 200px; max-width: 300px; }
+.stock { color: #15803d; font-size: 14px; }
+.stock--out { color: #b91c1c; }
+.price--big { font-size: 28px; }
+.product { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 24px; }
+.notice { padding: 12px 16px; border-radius: 8px; }
+.notice--error { background: #fee2e2; color: #991b1b; }
