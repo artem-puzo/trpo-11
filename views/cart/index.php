@@ -36,3 +36,4 @@
 
 <p class="total">Итого: <strong><?= $total ?></strong></p>
 <a class="button" href="/catalog">Продолжить покупки</a>
+<a class="button button--accent" href="/checkout">Оформить заказ</a>
