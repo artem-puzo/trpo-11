@@ -1,8 +1,16 @@
 .idea/
 .vscode/
-*.log
 *.swp
 .DS_Store
 Thumbs.db
+
+.env
+.env.*
+*.log
+*.tmp
+*.bak
+
 vendor/
+composer.lock
+
 data/orders.json
