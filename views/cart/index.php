@@ -13,7 +13,7 @@
     <tbody>
         <?php foreach ($lines as $line): ?>
             <tr>
-                <td><a href="/product?id=<?= $line['product']->id ?>"><?= htmlspecialchars($line['product']->name) ?></a></td>
+                <td><a href="/product?id=<?= $line['product']->id ?>"><?= e($line['product']->name) ?></a></td>
                 <td><?= $line['product']->getPriceText() ?></td>
                 <td>
                     <form class="inline-form" method="post" action="/cart/update">

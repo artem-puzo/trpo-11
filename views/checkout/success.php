@@ -6,12 +6,12 @@
         <tbody>
             <?php foreach ($order['items'] as $item): ?>
                 <tr>
-                    <td><?= htmlspecialchars($item['name']) ?> × <?= (int) $item['quantity'] ?></td>
+                    <td><?= e($item['name']) ?> × <?= (int) $item['quantity'] ?></td>
                     <td><?= number_format($item['price'] * $item['quantity'], 0, ',', ' ') ?> ₽</td>
                 </tr>
             <?php endforeach; ?>
             <tr>
-                <td>Доставка: <?= htmlspecialchars($order['delivery']['title']) ?></td>
+                <td>Доставка: <?= e($order['delivery']['title']) ?></td>
                 <td><?= $order['delivery']['price'] === 0 ? 'бесплатно' : number_format($order['delivery']['price'], 0, ',', ' ') . ' ₽' ?></td>
             </tr>
         </tbody>

@@ -1,7 +1,7 @@
 <section class="hero">
     <img class="hero__img" src="/assets/shop-logo.svg" alt="Логотип магазина">
-    <h1><?= htmlspecialchars($page['store_name']) ?></h1>
-    <p class="hero__text"><?= htmlspecialchars($page['tagline']) ?></p>
+    <h1><?= e($page['store_name']) ?></h1>
+    <p class="hero__text"><?= e($page['tagline']) ?></p>
     <a class="button" href="/catalog">Перейти в каталог</a>
 </section>
 
@@ -12,7 +12,7 @@
     <?php else: ?>
         <div class="cards">
             <?php foreach ($page['benefits'] as $benefit): ?>
-                <article class="card"><?= htmlspecialchars($benefit) ?></article>
+                <article class="card"><?= e($benefit) ?></article>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>

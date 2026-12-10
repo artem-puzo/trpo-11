@@ -1,3 +1,3 @@
 <h1>О магазине</h1>
-<p><?= htmlspecialchars($page['store_name']) ?> — <?= htmlspecialchars($page['tagline']) ?>.</p>
+<p><?= e($page['store_name']) ?> — <?= e($page['tagline']) ?>.</p>
 <p>Это каркас учебного интернет-магазина на PHP без фреймворка. Товары и заказы появятся в следующих практических работах.</p>

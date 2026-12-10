@@ -1,19 +1,19 @@
 <h1>Каталог</h1>
 
 <?php if ($error !== null): ?>
-    <p class="notice notice--error">Не удалось загрузить каталог: <?= htmlspecialchars($error) ?></p>
+    <p class="notice notice--error">Не удалось загрузить каталог: <?= e($error) ?></p>
 <?php else: ?>
     <div class="filters">
         <div class="filters__row">
             <span class="filters__label">Категория:</span>
             <?php foreach ($categoryLinks as $link): ?>
-                <a class="chip<?= $link['active'] ? ' chip--active' : '' ?>" href="<?= htmlspecialchars($link['url']) ?>"><?= htmlspecialchars($link['name']) ?></a>
+                <a class="chip<?= $link['active'] ? ' chip--active' : '' ?>" href="<?= e($link['url']) ?>"><?= e($link['name']) ?></a>
             <?php endforeach; ?>
         </div>
         <div class="filters__row">
             <span class="filters__label">Сортировка:</span>
             <?php foreach ($sortLinks as $link): ?>
-                <a class="chip<?= $link['active'] ? ' chip--active' : '' ?>" href="<?= htmlspecialchars($link['url']) ?>"><?= htmlspecialchars($link['name']) ?></a>
+                <a class="chip<?= $link['active'] ? ' chip--active' : '' ?>" href="<?= e($link['url']) ?>"><?= e($link['name']) ?></a>
             <?php endforeach; ?>
         </div>
     </div>
@@ -26,9 +26,9 @@
             <?php foreach ($products as $product): ?>
                 <article class="card">
                     <?php if ($product->category !== null): ?>
-                        <p class="card__category"><?= htmlspecialchars($product->getCategoryName()) ?></p>
+                        <p class="card__category"><?= e($product->getCategoryName()) ?></p>
                     <?php endif; ?>
-                    <h3><a href="/product?id=<?= $product->id ?>"><?= htmlspecialchars($product->name) ?></a></h3>
+                    <h3><a href="/product?id=<?= $product->id ?>"><?= e($product->name) ?></a></h3>
                     <p class="price"><?= $product->getPriceText() ?></p>
                     <?php if (!$product->hasStockInfo()): ?>
 <?php elseif ($product->isInStock()): ?>
@@ -38,7 +38,7 @@
                     <?php endif; ?>
                     <form method="post" action="/cart/add">
                         <input type="hidden" name="product_id" value="<?= $product->id ?>">
-                        <input type="hidden" name="back" value="<?= htmlspecialchars($backUrl) ?>">
+                        <input type="hidden" name="back" value="<?= e($backUrl) ?>">
                         <button class="button button--small" type="submit">В корзину</button>
                     </form>
                 </article>

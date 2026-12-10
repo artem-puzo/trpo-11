@@ -1,7 +1,7 @@
 <section class="error">
     <h1>Корзина пуста</h1>
     <?php if (isset($error)): ?>
-        <p class="notice notice--error">Ошибка данных: <?= htmlspecialchars($error) ?></p>
+        <p class="notice notice--error">Ошибка данных: <?= e($error) ?></p>
     <?php else: ?>
         <p>Вы ещё ничего не добавили.</p>
     <?php endif; ?>
