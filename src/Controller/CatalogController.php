@@ -73,6 +73,7 @@ class CatalogController
             'categoryLinks' => $categoryLinks,
             'sortLinks' => $sortLinks,
             'error' => $error,
+            'backUrl' => $_SERVER['REQUEST_URI'],
         ]);
     }
 
@@ -107,6 +108,7 @@ class CatalogController
             'title' => $product->name,
             'storeName' => $storeName,
             'product' => $product,
+            'backUrl' => $_SERVER['REQUEST_URI'],
         ]);
     }
 

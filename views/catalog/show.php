@@ -11,5 +11,10 @@
         <p class="stock stock--out">Нет в наличии</p>
     <?php endif; ?>
     <p>Артикул: <?= $product->id ?></p>
+    <form method="post" action="/cart/add">
+        <input type="hidden" name="product_id" value="<?= $product->id ?>">
+        <input type="hidden" name="back" value="<?= htmlspecialchars($backUrl) ?>">
+        <button class="button button--small" type="submit">В корзину</button>
+    </form>
     <a class="button" href="/catalog">← Назад в каталог</a>
 </article>

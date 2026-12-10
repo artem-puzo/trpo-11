@@ -14,11 +14,16 @@
                 <a href="/">Главная</a>
                 <a href="/catalog">Каталог</a>
                 <a href="/about">О магазине</a>
+                <a href="/cart">Корзина (<span id="cart-count"><?= (int) $cartCount ?></span>)</a>
             </nav>
         </div>
     </header>
 
     <main class="container main">
+        <?php if ($flash !== null): ?>
+            <p class="notice notice--<?= htmlspecialchars($flash['type']) ?>"><?= htmlspecialchars($flash['text']) ?></p>
+        <?php endif; ?>
+
         <?= $content ?>
     </main>
 

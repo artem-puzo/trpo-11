@@ -36,6 +36,11 @@
                     <?php else: ?>
                         <p class="stock stock--out">Нет в наличии</p>
                     <?php endif; ?>
+                    <form method="post" action="/cart/add">
+                        <input type="hidden" name="product_id" value="<?= $product->id ?>">
+                        <input type="hidden" name="back" value="<?= htmlspecialchars($backUrl) ?>">
+                        <button class="button button--small" type="submit">В корзину</button>
+                    </form>
                 </article>
             <?php endforeach; ?>
         </div>
