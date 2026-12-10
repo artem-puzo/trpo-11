@@ -25,10 +25,13 @@
         <div class="cards">
             <?php foreach ($products as $product): ?>
                 <article class="card">
-                    <p class="card__category"><?= htmlspecialchars($product->getCategoryName()) ?></p>
+                    <?php if ($product->category !== null): ?>
+                        <p class="card__category"><?= htmlspecialchars($product->getCategoryName()) ?></p>
+                    <?php endif; ?>
                     <h3><a href="/product?id=<?= $product->id ?>"><?= htmlspecialchars($product->name) ?></a></h3>
                     <p class="price"><?= $product->getPriceText() ?></p>
-                    <?php if ($product->isInStock()): ?>
+                    <?php if (!$product->hasStockInfo()): ?>
+<?php elseif ($product->isInStock()): ?>
                         <p class="stock">В наличии: <?= $product->stock ?> шт.</p>
                     <?php else: ?>
                         <p class="stock stock--out">Нет в наличии</p>

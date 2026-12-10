@@ -34,8 +34,8 @@ class ProductRepository
                 (int) $row['id'],
                 (string) $row['name'],
                 (int) $row['price'],
-                $this->categories->find((int) $row['category_id']),
-                (int) ($row['stock'] ?? 0)
+                isset($row['category_id']) ? $this->categories->find((int) $row['category_id']) : null,
+                isset($row['stock']) ? (int) $row['stock'] : null
             );
         }
 
