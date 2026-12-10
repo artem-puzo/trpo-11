@@ -3,3 +3,4 @@ GET;/;HomeController;index
 GET;/catalog;CatalogController;index
 GET;/about;HomeController;about
 GET;/missing;ErrorController;notFound
+GET;/product;CatalogController;show

@@ -1,14 +1,40 @@
 <h1>Каталог</h1>
 
-<?php if (count($products) === 0): ?>
-    <p class="empty">Товаров пока нет.</p>
+<?php if ($error !== null): ?>
+    <p class="notice notice--error">Не удалось загрузить каталог: <?= htmlspecialchars($error) ?></p>
 <?php else: ?>
-    <div class="cards">
-        <?php foreach ($products as $product): ?>
-            <article class="card">
-                <h3><?= htmlspecialchars($product->title) ?></h3>
-                <p class="price"><?= $product->getPriceText() ?></p>
-            </article>
-        <?php endforeach; ?>
+    <div class="filters">
+        <div class="filters__row">
+            <span class="filters__label">Категория:</span>
+            <?php foreach ($categoryLinks as $link): ?>
+                <a class="chip<?= $link['active'] ? ' chip--active' : '' ?>" href="<?= htmlspecialchars($link['url']) ?>"><?= htmlspecialchars($link['name']) ?></a>
+            <?php endforeach; ?>
+        </div>
+        <div class="filters__row">
+            <span class="filters__label">Сортировка:</span>
+            <?php foreach ($sortLinks as $link): ?>
+                <a class="chip<?= $link['active'] ? ' chip--active' : '' ?>" href="<?= htmlspecialchars($link['url']) ?>"><?= htmlspecialchars($link['name']) ?></a>
+            <?php endforeach; ?>
+        </div>
     </div>
+
+    <?php if (count($products) === 0): ?>
+        <p class="empty">Товаров не найдено. Попробуйте другую категорию.</p>
+    <?php else: ?>
+        <p class="count">Найдено товаров: <?= count($products) ?></p>
+        <div class="cards">
+            <?php foreach ($products as $product): ?>
+                <article class="card">
+                    <p class="card__category"><?= htmlspecialchars($product->getCategoryName()) ?></p>
+                    <h3><a href="/product?id=<?= $product->id ?>"><?= htmlspecialchars($product->name) ?></a></h3>
+                    <p class="price"><?= $product->getPriceText() ?></p>
+                    <?php if ($product->isInStock()): ?>
+                        <p class="stock">В наличии: <?= $product->stock ?> шт.</p>
+                    <?php else: ?>
+                        <p class="stock stock--out">Нет в наличии</p>
+                    <?php endif; ?>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 <?php endif; ?>
