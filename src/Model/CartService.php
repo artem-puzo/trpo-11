@@ -57,6 +57,11 @@ class CartService
         return true;
     }
 
+    public function clear(): void
+    {
+        $this->items = [];
+    }
+
     // [id => количество]
     public function quantities(): array
     {
