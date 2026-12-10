@@ -25,6 +25,13 @@ class OrderValidator
         return $result;
     }
 
+    // Длина строки в символах (кириллица считается правильно).
+    // mb_strlen не используем: на некоторых установках PHP расширение mbstring выключено.
+    private function length(string $text): int
+    {
+        return preg_match_all('/./su', $text);
+    }
+
     // Возвращает массив ошибок ['поле' => 'сообщение']. Пустой массив - всё верно.
     public function validate(array $data): array
     {
@@ -32,7 +39,7 @@ class OrderValidator
 
         if ($data['name'] === '') {
             $errors['name'] = 'Введите имя';
-        } elseif (mb_strlen($data['name']) < 2 || mb_strlen($data['name']) > 50) {
+        } elseif ($this->length($data['name']) < 2 || $this->length($data['name']) > 50) {
             $errors['name'] = 'Имя должно быть от 2 до 50 символов';
         }
 
@@ -50,12 +57,12 @@ class OrderValidator
             // адрес обязателен только если нужна доставка
             if ($data['address'] === '') {
                 $errors['address'] = 'Укажите адрес доставки';
-            } elseif (mb_strlen($data['address']) < 5) {
+            } elseif ($this->length($data['address']) < 5) {
                 $errors['address'] = 'Адрес слишком короткий';
             }
         }
 
-        if (mb_strlen($data['comment']) > 300) {
+        if ($this->length($data['comment']) > 300) {
             $errors['comment'] = 'Комментарий не длиннее 300 символов';
         }
 
