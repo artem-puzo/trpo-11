@@ -5,10 +5,16 @@ namespace App\Core;
 class View
 {
     private string $viewsDir;
+    private array $shared = []; // данные для всех страниц (счётчик корзины, flash)
 
     public function __construct(string $viewsDir)
     {
         $this->viewsDir = $viewsDir;
+    }
+
+    public function share(array $data): void
+    {
+        $this->shared = array_merge($this->shared, $data);
     }
 
     // render('catalog/index', ['title' => 'Каталог'])
@@ -23,7 +29,7 @@ class View
             return;
         }
 
-        extract($data);
+        extract(array_merge($this->shared, $data));
 
         // сначала собираем содержимое страницы, потом вставляем его в layout
         ob_start();
