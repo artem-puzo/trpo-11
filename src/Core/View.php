@@ -5,7 +5,7 @@ namespace App\Core;
 class View
 {
     private string $viewsDir;
-    private array $shared = []; // данные для всех страниц (счётчик корзины, flash)
+    private array $shared = [];
 
     public function __construct(string $viewsDir)
     {
@@ -17,8 +17,6 @@ class View
         $this->shared = array_merge($this->shared, $data);
     }
 
-    // render('catalog/index', ['title' => 'Каталог'])
-    // данные из массива становятся переменными внутри шаблона
     public function render(string $template, array $data = []): void
     {
         $file = $this->viewsDir . '/' . $template . '.php';
@@ -31,7 +29,6 @@ class View
 
         extract(array_merge($this->shared, $data));
 
-        // сначала собираем содержимое страницы, потом вставляем его в layout
         ob_start();
         require $file;
         $content = ob_get_clean();

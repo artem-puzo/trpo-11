@@ -1,7 +1,4 @@
 <?php
-// Проверка сценариев из data/catalog_cases.csv.
-// Используется набор товаров из работы 8 (products-catalog.json): в новом products.json нет категорий.
-// Запуск: php tests/check_cases.php
 
 use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;
@@ -13,7 +10,7 @@ $categories = new CategoryRepository($root . '/data/categories.json');
 $products = new ProductRepository($root . '/data/products-catalog.json', $categories);
 
 $lines = file($root . '/data/catalog_cases.csv', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-array_shift($lines); // заголовок: case;category;sort;expected_min
+array_shift($lines);
 
 $failed = 0;
 
@@ -26,7 +23,6 @@ foreach ($lines as $line) {
     $count = count($found);
 
     $ok = $count >= (int) $expectedMin;
-    // если ждали 0, то список должен быть пустым (корректное пустое состояние)
     if ((int) $expectedMin === 0) {
         $ok = ($count === 0);
     }

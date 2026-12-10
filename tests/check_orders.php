@@ -1,6 +1,4 @@
 <?php
-// Проверка сценариев из data/order_cases.json и несколько дополнительных.
-// Запуск: php tests/check_orders.php
 
 use App\Repository\DeliveryMethodRepository;
 use App\Validator\OrderValidator;
@@ -19,7 +17,6 @@ function report(bool $ok, string $text): int
     return $ok ? 0 : 1;
 }
 
-// сценарии из dataset
 $cases = json_decode(file_get_contents($root . '/data/order_cases.json'), true);
 foreach ($cases as $case) {
     $data = $validator->normalize($case['input']);
@@ -29,7 +26,6 @@ foreach ($cases as $case) {
     $failed += report($valid === $case['valid'], $case['case'] . ': ожидалось ' . ($case['valid'] ? 'valid' : 'invalid') . ', ошибки: ' . json_encode(array_keys($errors)));
 }
 
-// дополнительные проверки
 $extra = [
     'неизвестный способ доставки' => [['name' => 'Иван', 'email' => 'ivan@example.test', 'delivery' => 'rocket'], 'delivery'],
     'имя из пробелов' => [['name' => '   ', 'email' => 'ivan@example.test', 'delivery' => 'pickup'], 'name'],

@@ -38,7 +38,6 @@ class CheckoutController
         $this->orders = $orders;
     }
 
-    // GET /checkout - пустая форма
     public function show(): void
     {
         if ($this->cart->isEmpty()) {
@@ -49,7 +48,6 @@ class CheckoutController
         $this->renderForm([], ['delivery' => 'pickup']);
     }
 
-    // POST /checkout - проверка формы и создание заказа
     public function submit(): void
     {
         if ($this->cart->isEmpty()) {
@@ -69,16 +67,14 @@ class CheckoutController
             $errors = $validator->validate($input);
 
             if ($errors !== []) {
-                // ошибки - нормальный сценарий: возвращаем форму с введёнными значениями
                 http_response_code(422);
                 $this->renderForm($errors, $input);
                 return;
             }
 
-            // объект создаём только когда ошибок нет
             $data = new CheckoutData($input['name'], $input['email'], $input['delivery'], $input['address'], $input['comment']);
             if (!$this->deliveryMethods->find($data->delivery)->needsAddress()) {
-                $data->address = ''; // при самовывозе адрес не храним
+                $data->address = '';
             }
 
             $order = $this->orderService->create($data, $this->cart);
@@ -88,13 +84,11 @@ class CheckoutController
             return;
         }
 
-        // в сессии храним только номер заказа, чтобы показать подтверждение
         $_SESSION['last_order_id'] = $order->id;
         $this->flash('success', 'Заказ оформлен');
         $this->redirect('/checkout/success');
     }
 
-    // GET /checkout/success
     public function success(): void
     {
         $id = $_SESSION['last_order_id'] ?? null;
@@ -110,7 +104,6 @@ class CheckoutController
             $this->redirect('/catalog');
         }
 
-        // выводим только номер, состав, сумму и доставку, без email и адреса
         $this->view->render('checkout/success', [
             'title' => 'Заказ оформлен',
             'storeName' => $this->pages->load()['store_name'],

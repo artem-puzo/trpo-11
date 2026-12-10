@@ -1,6 +1,4 @@
 <?php
-// Проверка сценариев из data/cart_scenarios.json.
-// Запуск: php tests/check_cart.php
 
 use App\Model\CartService;
 use App\Repository\CategoryRepository;
@@ -15,7 +13,7 @@ $scenarios = json_decode(file_get_contents($root . '/data/cart_scenarios.json'),
 $failed = 0;
 
 foreach ($scenarios as $number => $scenario) {
-    $storage = []; // вместо настоящей сессии - обычный массив
+    $storage = [];
     $cart = new CartService($storage, $products);
 
     foreach ($scenario['steps'] as $step) {
@@ -45,7 +43,6 @@ foreach ($scenarios as $number => $scenario) {
     }
 }
 
-// негативные проверки
 $storage = [];
 $cart = new CartService($storage, $products);
 $cart->add(1);

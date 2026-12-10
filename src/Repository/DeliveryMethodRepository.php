@@ -14,7 +14,6 @@ class DeliveryMethodRepository
         $this->file = $file;
     }
 
-    // массив DeliveryMethod, ключ - id способа ("pickup", "courier")
     public function all(): array
     {
         if (!is_file($this->file)) {

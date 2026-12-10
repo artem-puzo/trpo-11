@@ -13,7 +13,6 @@ class PageData
 
     public function load(): array
     {
-        // значения по умолчанию, если файла нет или json сломан
         $default = [
             'store_name' => 'Магазин',
             'tagline' => '',

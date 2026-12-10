@@ -7,25 +7,22 @@ class Router
     private string $routesFile;
     private array $routes = [];
 
-    // путь к csv передаём в конструкторе, чтобы Router не зависел от места запуска
     public function __construct(string $routesFile)
     {
         $this->routesFile = $routesFile;
         $this->loadRoutes();
     }
 
-    // читаем routes.csv: method;path;controller;action
     private function loadRoutes(): void
     {
         if (!is_file($this->routesFile)) {
-            return; // пустая таблица -> любой адрес даст 404
+            return;
         }
 
         $lines = file($this->routesFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        // в файле в начале стоит BOM, его надо убрать, иначе заголовок "method" не совпадёт
         $lines[0] = preg_replace('/^\xEF\xBB\xBF/', '', $lines[0]);
 
-        array_shift($lines); // первая строка - заголовок
+        array_shift($lines);
 
         foreach ($lines as $line) {
             $parts = explode(';', $line);
@@ -37,14 +34,12 @@ class Router
         }
     }
 
-    // возвращает [Контроллер, метод] или null, если маршрута нет
     public function match(string $method, string $uri): ?array
     {
         $path = parse_url($uri, PHP_URL_PATH);
         if ($path === null || $path === false || $path === '') {
             $path = '/';
         }
-        // /catalog/ и /catalog считаем одним адресом
         if ($path !== '/') {
             $path = rtrim($path, '/');
         }

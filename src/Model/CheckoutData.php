@@ -2,15 +2,12 @@
 
 namespace App\Model;
 
-// Данные формы заказа. Объект создаём только после успешной валидации.
 class CheckoutData
 {
-    // контакт
     public string $name;
     public string $email;
-    // доставка
-    public string $delivery; // id способа из delivery_methods.json
-    public string $address;  // для самовывоза пустой
+    public string $delivery;
+    public string $address;
     public string $comment;
 
     public function __construct(string $name, string $email, string $delivery, string $address = '', string $comment = '')

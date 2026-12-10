@@ -10,7 +10,6 @@ use RuntimeException;
 
 class CatalogController
 {
-    // допустимые режимы сортировки: ключ в URL => подпись для пользователя
     private const SORTS = [
         'name' => 'По названию',
         'price' => 'Сначала дешёвые',
@@ -30,13 +29,12 @@ class CatalogController
         $this->categories = $categories;
     }
 
-    // /catalog?category=1&sort=price
     public function index(): void
     {
         $categoryId = $this->readCategoryId();
         $sort = $_GET['sort'] ?? 'name';
         if (!isset(self::SORTS[$sort])) {
-            $sort = 'name'; // неизвестный режим - сортируем по умолчанию
+            $sort = 'name';
         }
 
         $items = [];
@@ -51,7 +49,6 @@ class CatalogController
             $error = $e->getMessage();
         }
 
-        // ссылки готовим здесь, чтобы в шаблоне не было логики
         $categoryLinks = [['name' => 'Все', 'url' => $this->url(null, $sort), 'active' => $categoryId === null]];
         foreach ($categoryList as $category) {
             $categoryLinks[] = [
@@ -77,7 +74,6 @@ class CatalogController
         ]);
     }
 
-    // /product?id=5
     public function show(): void
     {
         $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
@@ -112,7 +108,6 @@ class CatalogController
         ]);
     }
 
-    // category из query string: число или null. Мусор вроде "abc" считаем отсутствием фильтра
     private function readCategoryId(): ?int
     {
         if (!isset($_GET['category']) || $_GET['category'] === '') {

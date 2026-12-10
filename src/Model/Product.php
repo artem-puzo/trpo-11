@@ -7,8 +7,8 @@ class Product
     public int $id;
     public string $name;
     public int $price;
-    public ?Category $category; // null, если категории с таким id нет в categories.json
-    public ?int $stock; // null, если в данных нет остатка
+    public ?Category $category;
+    public ?int $stock;
 
     public function __construct(int $id, string $name, int $price, ?Category $category, ?int $stock = null)
     {
@@ -26,7 +26,6 @@ class Product
 
     public function isInStock(): bool
     {
-        // если остатка в данных нет, считаем что товар есть
         return $this->stock === null || $this->stock > 0;
     }
 

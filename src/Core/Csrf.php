@@ -2,7 +2,6 @@
 
 namespace App\Core;
 
-// Простая защита от CSRF: токен лежит в сессии и в скрытом поле формы
 class Csrf
 {
     public static function token(): string

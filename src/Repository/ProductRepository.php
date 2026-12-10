@@ -16,7 +16,6 @@ class ProductRepository
         $this->categories = $categories;
     }
 
-    // все товары из products.json в виде объектов Product
     public function all(): array
     {
         if (!is_file($this->file)) {
@@ -53,7 +52,6 @@ class ProductRepository
         return null;
     }
 
-    // фильтр по категории (null - без фильтра) и сортировка: name, price, price_desc
     public function findAll(?int $categoryId = null, string $sort = 'name'): array
     {
         $products = $this->all();
@@ -64,7 +62,6 @@ class ProductRepository
             });
         }
 
-        // после array_filter ключи идут с пропусками, поэтому сбрасываем их
         $products = array_values($products);
 
         if ($sort === 'price') {
@@ -72,7 +69,6 @@ class ProductRepository
         } elseif ($sort === 'price_desc') {
             usort($products, fn($a, $b) => $b->price <=> $a->price);
         } else {
-            // "Продукт 10" должен идти после "Продукт 9", поэтому natural-сравнение
             usort($products, fn($a, $b) => strnatcasecmp($a->name, $b->name));
         }
 

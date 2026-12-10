@@ -15,7 +15,6 @@ class DeliveryMethod
         $this->price = $price;
     }
 
-    // courier - единственный способ, для которого нужен адрес
     public function needsAddress(): bool
     {
         return $this->id === 'courier';

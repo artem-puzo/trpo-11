@@ -10,7 +10,6 @@ class HomeController
     private View $view;
     private PageData $pages;
 
-    // зависимости передаём снаружи (из index.php)
     public function __construct(View $view, PageData $pages)
     {
         $this->view = $view;

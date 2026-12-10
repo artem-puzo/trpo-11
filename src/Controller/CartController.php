@@ -20,7 +20,6 @@ class CartController
         $this->cart = $cart;
     }
 
-    // GET /cart
     public function index(): void
     {
         $data = [
@@ -45,7 +44,6 @@ class CartController
         $this->view->render('cart/index', $data);
     }
 
-    // POST /cart/add
     public function add(): void
     {
         $id = $this->readInt('product_id');
@@ -60,7 +58,6 @@ class CartController
         $this->redirect($this->backUrl('/catalog'));
     }
 
-    // POST /cart/update
     public function update(): void
     {
         $id = $this->readInt('product_id');
@@ -72,7 +69,6 @@ class CartController
         $this->redirect('/cart');
     }
 
-    // POST /cart/remove
     public function remove(): void
     {
         $id = $this->readInt('product_id');
@@ -82,7 +78,6 @@ class CartController
         $this->redirect('/cart');
     }
 
-    // целое число из $_POST или null, если там мусор
     private function readInt(string $key): ?int
     {
         $value = filter_var($_POST[$key] ?? null, FILTER_VALIDATE_INT);
@@ -90,13 +85,11 @@ class CartController
         return $value === false ? null : $value;
     }
 
-    // flash-сообщение живёт в сессии до первого показа (его забирает index.php)
     private function flash(string $type, string $text): void
     {
         $_SESSION['flash'] = ['type' => $type, 'text' => $text];
     }
 
-    // куда вернуться после добавления: только на свой адрес (начинается с одного "/")
     private function backUrl(string $default): string
     {
         $back = $_POST['back'] ?? '';

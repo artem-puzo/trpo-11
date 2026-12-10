@@ -5,7 +5,6 @@ namespace App\Repository;
 use App\Model\Order;
 use RuntimeException;
 
-// Хранит заказы в data/orders.json. Если этого файла ещё нет, начинаем с orders_seed.json.
 class OrderRepository
 {
     private string $file;
@@ -17,7 +16,6 @@ class OrderRepository
         $this->seedFile = $seedFile;
     }
 
-    // все заказы в виде массивов (из JSON)
     public function all(): array
     {
         $source = is_file($this->file) ? $this->file : $this->seedFile;
@@ -36,7 +34,6 @@ class OrderRepository
         return null;
     }
 
-    // сохраняет заказ и возвращает его номер
     public function save(Order $order): int
     {
         $handle = @fopen($this->file, 'c+');
@@ -44,7 +41,6 @@ class OrderRepository
             throw new RuntimeException('Не удалось открыть файл заказов');
         }
 
-        // блокировка, чтобы два запроса не записали заказ одновременно
         if (!flock($handle, LOCK_EX)) {
             fclose($handle);
             throw new RuntimeException('Не удалось заблокировать файл заказов');
@@ -54,11 +50,9 @@ class OrderRepository
             $content = stream_get_contents($handle);
 
             if (trim($content) === '') {
-                // файл только что создан - берём начальные данные
                 $content = (string) @file_get_contents($this->seedFile);
             }
 
-            // если JSON повреждён, decode бросит исключение и файл останется как был
             $orders = $this->decode($content);
 
             $order->id = $this->nextId($orders);

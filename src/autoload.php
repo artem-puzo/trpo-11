@@ -1,5 +1,4 @@
 <?php
-// Простой автозагрузчик: класс App\Model\Product лежит в src/Model/Product.php
 
 spl_autoload_register(function (string $class): void {
     $prefix = 'App\\';

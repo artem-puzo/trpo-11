@@ -8,7 +8,7 @@ class Order
     public CheckoutData $customer;
     public string $deliveryTitle;
     public int $deliveryPrice;
-    public array $items;     // состав заказа: [['id', 'name', 'price', 'quantity'], ...]
+    public array $items;
     public int $itemsTotal;
     public string $createdAt;
 
@@ -16,7 +16,6 @@ class Order
     {
         $this->id = $id;
         $this->customer = $customer;
-        // название и цену доставки сохраняем в заказе: потом они могут измениться в файле
         $this->deliveryTitle = $delivery->title;
         $this->deliveryPrice = $delivery->price;
         $this->items = $items;
@@ -33,7 +32,6 @@ class Order
         return $this->itemsTotal + $this->deliveryPrice;
     }
 
-    // массив для записи в JSON
     public function toArray(): array
     {
         return [

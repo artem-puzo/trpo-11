@@ -20,8 +20,6 @@ class OrderService
         $this->deliveryMethods = $deliveryMethods;
     }
 
-    // Создаёт заказ из корзины и данных формы (данные уже прошли валидацию).
-    // Корзина очищается только после того, как заказ записан в файл.
     public function create(CheckoutData $data, CartService $cart): Order
     {
         $delivery = $this->deliveryMethods->find($data->delivery);
@@ -44,7 +42,7 @@ class OrderService
         }
 
         $order = new Order(0, $data, $delivery, $items, date('Y-m-d H:i:s'));
-        $this->orders->save($order); // тут присваивается номер
+        $this->orders->save($order);
 
         $cart->clear();
 
