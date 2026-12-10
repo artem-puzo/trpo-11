@@ -1,19 +1,33 @@
 <?php
 // Единая точка входа. Здесь только подключение файлов и запуск, разметки нет.
 
+use App\Core\Router;
+use App\Core\View;
+use App\Controller\HomeController;
+use App\Controller\CatalogController;
+use App\Controller\ErrorController;
+use App\Model\PageData;
+use App\Repository\CategoryRepository;
+use App\Repository\ProductRepository;
+
 $root = dirname(__DIR__);
 
-require_once $root . '/src/Core/Router.php';
-require_once $root . '/src/Core/View.php';
-require_once $root . '/src/Model/Product.php';
-require_once $root . '/src/Model/PageData.php';
-require_once $root . '/src/Controller/HomeController.php';
-require_once $root . '/src/Controller/CatalogController.php';
-require_once $root . '/src/Controller/ErrorController.php';
+require_once $root . '/src/autoload.php';
 
 $router = new Router($root . '/data/routes.csv');
 $view = new View($root . '/views');
 $pages = new PageData($root . '/data/pages.json');
+
+// репозитории создаём один раз и отдаём контроллеру
+$categoryRepository = new CategoryRepository($root . '/data/categories.json');
+$productRepository = new ProductRepository($root . '/data/products.json', $categoryRepository);
+
+// у каждого контроллера свои зависимости, поэтому собираем их вручную
+$controllers = [
+    'HomeController' => fn() => new HomeController($view, $pages),
+    'CatalogController' => fn() => new CatalogController($view, $pages, $productRepository, $categoryRepository),
+    'ErrorController' => fn() => new ErrorController($view, $pages),
+];
 
 $route = $router->match($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
 
@@ -24,10 +38,16 @@ if ($route === null) {
 
 [$controllerName, $action] = $route;
 
-if (!class_exists($controllerName) || !method_exists($controllerName, $action)) {
+if (!isset($controllers[$controllerName])) {
     $controllerName = 'ErrorController';
     $action = 'notFound';
 }
 
-$controller = new $controllerName($view, $pages);
+$controller = $controllers[$controllerName]();
+
+if (!method_exists($controller, $action)) {
+    $controller = $controllers['ErrorController']();
+    $action = 'notFound';
+}
+
 $controller->$action();

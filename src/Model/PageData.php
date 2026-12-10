@@ -1,6 +1,7 @@
 <?php
 
-// Читает data/pages.json. Пока это не полноценная модель (будет в следующей работе)
+namespace App\Model;
+
 class PageData
 {
     private string $file;

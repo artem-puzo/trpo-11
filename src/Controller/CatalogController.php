@@ -1,5 +1,10 @@
 <?php
 
+namespace App\Controller;
+
+use App\Core\View;
+use App\Model\PageData;
+
 class CatalogController
 {
     private View $view;
@@ -15,7 +20,7 @@ class CatalogController
     {
         // тестовые товары, настоящая модель и БД будут в следующей работе
         $products = [
-            new Product(1, 'Клавиатура механическая', 3500),
+            ['title'=>'Клавиатура механическая','price'=>3500],
             new Product(2, 'Мышь беспроводная', 1290),
             new Product(3, 'Коврик для мыши', 450),
         ];

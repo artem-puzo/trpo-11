@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Core;
+
 class View
 {
     private string $viewsDir;

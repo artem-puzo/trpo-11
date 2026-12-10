@@ -1,5 +1,10 @@
 <?php
 
+namespace App\Controller;
+
+use App\Core\View;
+use App\Model\PageData;
+
 class HomeController
 {
     private View $view;
