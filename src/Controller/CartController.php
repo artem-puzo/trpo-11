@@ -2,30 +2,24 @@
 
 namespace App\Controller;
 
+use App\Core\Controller;
 use App\Core\View;
 use App\Model\CartService;
-use App\Model\PageData;
 use RuntimeException;
 
-class CartController
+class CartController extends Controller
 {
-    private View $view;
-    private PageData $pages;
     private CartService $cart;
 
-    public function __construct(View $view, PageData $pages, CartService $cart)
+    public function __construct(View $view, CartService $cart)
     {
-        $this->view = $view;
-        $this->pages = $pages;
+        parent::__construct($view);
         $this->cart = $cart;
     }
 
     public function index(): void
     {
-        $data = [
-            'title' => 'Корзина',
-            'storeName' => $this->pages->load()['store_name'],
-        ];
+        $data = ['title' => 'Корзина'];
 
         try {
             if ($this->cart->isEmpty()) {
@@ -85,11 +79,6 @@ class CartController
         return $value === false ? null : $value;
     }
 
-    private function flash(string $type, string $text): void
-    {
-        $_SESSION['flash'] = ['type' => $type, 'text' => $text];
-    }
-
     private function backUrl(string $default): string
     {
         $back = $_POST['back'] ?? '';
@@ -99,11 +88,5 @@ class CartController
         }
 
         return $default;
-    }
-
-    private function redirect(string $url): void
-    {
-        header('Location: ' . $url, true, 303);
-        exit;
     }
 }

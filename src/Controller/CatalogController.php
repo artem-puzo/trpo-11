@@ -2,13 +2,13 @@
 
 namespace App\Controller;
 
+use App\Core\Controller;
 use App\Core\View;
-use App\Model\PageData;
 use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;
 use RuntimeException;
 
-class CatalogController
+class CatalogController extends Controller
 {
     private const SORTS = [
         'name' => 'По названию',
@@ -16,15 +16,12 @@ class CatalogController
         'price_desc' => 'Сначала дорогие',
     ];
 
-    private View $view;
-    private PageData $pages;
     private ProductRepository $products;
     private CategoryRepository $categories;
 
-    public function __construct(View $view, PageData $pages, ProductRepository $products, CategoryRepository $categories)
+    public function __construct(View $view, ProductRepository $products, CategoryRepository $categories)
     {
-        $this->view = $view;
-        $this->pages = $pages;
+        parent::__construct($view);
         $this->products = $products;
         $this->categories = $categories;
     }
@@ -65,7 +62,6 @@ class CatalogController
 
         $this->view->render('catalog/index', [
             'title' => 'Каталог',
-            'storeName' => $this->pages->load()['store_name'],
             'products' => $items,
             'categoryLinks' => $categoryLinks,
             'sortLinks' => $sortLinks,
@@ -88,13 +84,10 @@ class CatalogController
             $error = $e->getMessage();
         }
 
-        $storeName = $this->pages->load()['store_name'];
-
         if ($product === null) {
             http_response_code($error === null ? 404 : 500);
             $this->view->render('catalog/not-found', [
                 'title' => 'Товар не найден',
-                'storeName' => $storeName,
                 'error' => $error,
             ]);
             return;
@@ -102,7 +95,6 @@ class CatalogController
 
         $this->view->render('catalog/show', [
             'title' => $product->name,
-            'storeName' => $storeName,
             'product' => $product,
             'backUrl' => $_SERVER['REQUEST_URI'],
         ]);

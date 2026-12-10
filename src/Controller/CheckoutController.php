@@ -2,21 +2,19 @@
 
 namespace App\Controller;
 
+use App\Core\Controller;
 use App\Core\Csrf;
 use App\Core\View;
 use App\Model\CartService;
 use App\Model\CheckoutData;
-use App\Model\PageData;
 use App\Repository\DeliveryMethodRepository;
 use App\Repository\OrderRepository;
 use App\Service\OrderService;
 use App\Validator\OrderValidator;
 use RuntimeException;
 
-class CheckoutController
+class CheckoutController extends Controller
 {
-    private View $view;
-    private PageData $pages;
     private CartService $cart;
     private DeliveryMethodRepository $deliveryMethods;
     private OrderService $orderService;
@@ -24,14 +22,12 @@ class CheckoutController
 
     public function __construct(
         View $view,
-        PageData $pages,
         CartService $cart,
         DeliveryMethodRepository $deliveryMethods,
         OrderService $orderService,
         OrderRepository $orders
     ) {
-        $this->view = $view;
-        $this->pages = $pages;
+        parent::__construct($view);
         $this->cart = $cart;
         $this->deliveryMethods = $deliveryMethods;
         $this->orderService = $orderService;
@@ -106,7 +102,6 @@ class CheckoutController
 
         $this->view->render('checkout/success', [
             'title' => 'Заказ оформлен',
-            'storeName' => $this->pages->load()['store_name'],
             'order' => $order,
         ]);
     }
@@ -115,7 +110,6 @@ class CheckoutController
     {
         $this->view->render('checkout/form', [
             'title' => 'Оформление заказа',
-            'storeName' => $this->pages->load()['store_name'],
             'errors' => $errors,
             'old' => $old,
             'deliveryMethods' => $this->deliveryMethods->all(),
@@ -128,16 +122,5 @@ class CheckoutController
     private function oldInput(): array
     {
         return (new OrderValidator([]))->normalize($_POST);
-    }
-
-    private function flash(string $type, string $text): void
-    {
-        $_SESSION['flash'] = ['type' => $type, 'text' => $text];
-    }
-
-    private function redirect(string $url): void
-    {
-        header('Location: ' . $url, true, 303);
-        exit;
     }
 }
