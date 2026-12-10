@@ -23,7 +23,7 @@ class View
 
         if (!is_file($file)) {
             http_response_code(500);
-            echo 'Шаблон не найден: ' . htmlspecialchars($template);
+            echo 'Шаблон не найден: ' . e($template);
             return;
         }
 

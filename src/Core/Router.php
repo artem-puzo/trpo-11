@@ -36,15 +36,32 @@ class Router
 
     public function match(string $method, string $uri): ?array
     {
+        return $this->routes[$method . ' ' . $this->normalizePath($uri)] ?? null;
+    }
+
+    private function normalizePath(string $uri): string
+    {
         $path = parse_url($uri, PHP_URL_PATH);
         if ($path === null || $path === false || $path === '') {
-            $path = '/';
-        }
-        if ($path !== '/') {
-            $path = rtrim($path, '/');
+            return '/';
         }
 
-        return $this->routes[$method . ' ' . $path] ?? null;
+        return $path === '/' ? $path : rtrim($path, '/');
+    }
+
+    public function allowedMethods(string $uri): array
+    {
+        $path = $this->normalizePath($uri);
+        $methods = [];
+
+        foreach (array_keys($this->routes) as $key) {
+            [$method, $routePath] = explode(' ', $key, 2);
+            if ($routePath === $path) {
+                $methods[] = $method;
+            }
+        }
+
+        return $methods;
     }
 
     public function getRoutes(): array
