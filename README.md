@@ -1,19 +1,21 @@
-# Практическая работа №10. PHP MVC интернет-магазин: оформление заказа и валидация
+# Практическая работа №11. PHP MVC интернет-магазин: рефакторинг, автозагрузка и безопасность
 
 Дисциплина: Технологии разработки программного обеспечения.
 
-Продолжение репозитория работ №7–№9. Состояние после работы 9 отмечено тегом `pr09-done`.
+Финальная версия учебного магазина (работы №7–№11). Состояние перед рефакторингом отмечено тегом `pr10-done`, итоговая версия — тегом `v1.0`.
 
-## Что сделано
+## Что сделано в работе 11
 
-- Маршруты `GET /checkout` (форма), `POST /checkout` (обработка) и `GET /checkout/success` (подтверждение).
-- Способы доставки в форме строятся из `data/delivery_methods.json` через `DeliveryMethodRepository`, в HTML они не прописаны.
-- `OrderValidator` проверяет поля формы и возвращает массив ошибок. Контроллер длинных проверок не содержит.
-- `CheckoutData` — данные формы (контакт, доставка, комментарий). Объект создаётся только после успешной проверки.
-- `Order` — заказ: номер, данные клиента, доставка, состав и суммы.
-- `OrderService` создаёт заказ из корзины, `OrderRepository` сохраняет его в `data/orders.json`.
-- После успеха корзина очищается и выполняется redirect на страницу подтверждения.
-- CSRF-токен в форме (`src/Core/Csrf.php`).
+- `index.php` теперь только подключает автозагрузку и запускает `Application`. Создание объектов и обработка запроса вынесены в `src/Core/Application.php`.
+- Общий базовый класс `App\Core\Controller` (методы `flash()` и `redirect()`), из контроллеров убрано дублирование.
+- Название магазина передаётся во все представления один раз через `View::share()`, поэтому контроллеры больше не зависят от `PageData` без необходимости.
+- Хелпер `e()` (`src/helpers.php`) для экранирования, во всех представлениях вместо длинного `htmlspecialchars()`.
+- Единый обработчик неизвестного маршрута (404), ответ 405 для известного адреса с неподходящим методом и обработчик непредвиденных исключений (500).
+- `View` при отсутствии шаблона бросает исключение, а не печатает сообщение.
+- Редирект после POST возвращает статус 302, как в `route_tests.csv`.
+- В `OrderValidator` убран `mb_strlen`, потому что расширение `mbstring` есть не везде.
+- Автоматические проверки в папке `tests` по трём файлам dataset.
+- Расширен `.gitignore`.
 
 Технологии: PHP 8, HTML, CSS, Git.
 
@@ -27,102 +29,120 @@ cd <папка репозитория>
 php -S localhost:8000 -t public
 ```
 
-Открыть http://localhost:8000/catalog, добавить товар в корзину, нажать «Оформить заказ».
+Открыть http://localhost:8000/catalog
 
-Проверка сценариев из `order_cases.json`, `cart_scenarios.json` и `catalog_cases.csv`:
+По умолчанию включён локальный режим: при непредвиденной ошибке на странице 500 показывается текст исключения. Чтобы скрыть детали, запустите с переменной `APP_DEBUG=0` (в Windows: `set APP_DEBUG=0`, потом `php -S ...`). Текст ошибки в любом случае пишется в лог PHP.
 
-```
-php tests/check_orders.php
-php tests/check_cart.php
-php tests/check_cases.php
-```
+## Проверки
 
-Файл `data/orders.json` создаётся при первом заказе и в Git не попадает (см. `.gitignore`). До первого заказа начальные данные берутся из `data/orders_seed.json`. Папка `data` должна быть доступна для записи.
-
-## Структура (новое в работе 10)
+Все проверки сразу:
 
 ```
-src/Controller/CheckoutController.php   форма, POST, страница успеха
-src/Validator/OrderValidator.php        нормализация и проверка полей
-src/Service/OrderService.php            создание заказа из корзины
-src/Repository/OrderRepository.php      чтение и запись orders.json
-src/Repository/DeliveryMethodRepository.php
-src/Model/CheckoutData.php, Order.php, DeliveryMethod.php
-src/Core/Csrf.php                       токен формы
-views/checkout/form.php, success.php
-data/delivery_methods.json, order_cases.json, orders_seed.json
-tests/check_orders.php
+php tests/run_all.php
 ```
 
-## Что изменилось по шагам
+Отдельно:
 
-- Шаг 3 (структура заказа): контакт — `name`, `email`; доставка — `delivery`, `address`, `comment`; состав заказа — массив позиций (id, название, цена, количество) внутри `Order`. Название и цена товара копируются в заказ, потому что цена потом может измениться.
-- Шаг 10 (страница подтверждения): выводятся номер, состав, доставка и итог. Email и адрес не показываются.
+| Команда | Что проверяет | Файл dataset |
+|---------|---------------|--------------|
+| `php tests/lint.php` | синтаксис всех php-файлов (`php -l`) | — |
+| `php tests/check_architecture.php` | пункты архитектурного чек-листа | `architecture_checklist.csv` |
+| `php tests/check_routes.php` | метод, адрес и HTTP-статус | `route_tests.csv` |
+| `php tests/check_security.php` | экранирование, отрицательное количество, неизвестный id | `security_cases.json` |
+| `php tests/check_orders.php` | валидация заказа | `order_cases.json` |
+| `php tests/check_cart.php` | операции с корзиной | `cart_scenarios.json` |
+| `php tests/check_cases.php` | фильтр и сортировка каталога | `catalog_cases.csv` |
 
-## Диаграмма последовательности
+`check_routes.php` и `check_security.php` сами запускают временный сервер PHP на свободном порту, поэтому основной сервер для них не нужен.
+
+## Чек-лист архитектуры (architecture_checklist.csv)
+
+| Пункт | Где реализовано |
+|-------|-----------------|
+| Single entry point | `public/index.php` — единственный php-файл в `public` |
+| Router without HTML | `src/Core/Router.php` только сопоставляет адрес и пару «контроллер — метод», ничего не выводит |
+| Controllers choose views | `src/Controller/*`: каждый контроллер вызывает `$this->view->render(...)` или делает redirect |
+| Models without HTTP globals | `src/Model`, `src/Repository`, `src/Service`, `src/Validator` не используют `$_GET`, `$_POST`, `$_SESSION`. `CartService` получает массив хранилища через конструктор. |
+| Views without data access | `views/*` только выводят подготовленные данные, чтение файлов и репозитории там не используются |
+| Namespaces | все классы в `src` лежат в пространстве `App\...` |
+| Autoload | `src/autoload.php` (`spl_autoload_register`), подключается в `public/index.php` |
+| 404 handler | `ErrorController::notFound()` и `views/error/404.php`, вызывается из `Application::dispatch()` |
+
+Все пункты автоматически проверяет `tests/check_architecture.php`.
+
+## Схема MVC и зависимости
 
 ```
-Браузер              index.php/Router     CheckoutController      OrderValidator   OrderService/Repository
-   | GET /checkout          |                     |                      |                  |
-   |----------------------->| match()             |                      |                  |
-   |                        |-------------------->| show()               |                  |
-   |                        |                     | корзина пуста? -> redirect /cart        |
-   |                        |                     | DeliveryMethodRepository::all()         |
-   |<-----------------------|---------------------| форма + csrf-токен (view)               |
-   |                        |                     |                      |                  |
-   | POST /checkout         |                     |                      |                  |
-   |----------------------->|-------------------->| submit()             |                  |
-   |                        |                     | проверка csrf        |                  |
-   |                        |                     |--------------------->| normalize()      |
-   |                        |                     |                      | validate()       |
-   |                        |                     |<---------------------| ошибки           |
-   |<-----------------------|---------------------| есть ошибки: 422, та же форма           |
-   |                        |                     |   с ошибками и введёнными значениями    |
-   |                        |                     |                      |                  |
-   |                        |                     | ошибок нет: new CheckoutData(...)       |
-   |                        |                     |-------------------------------------->| create()
-   |                        |                     |                      |                  | Order -> save() в orders.json
-   |                        |                     |                      |                  | cart->clear()
-   |                        |                     |<--------------------------------------| заказ
-   |<-----------------------| 303 Location: /checkout/success (номер заказа в session)     |
-   | GET /checkout/success  |                     |                      |                  |
-   |----------------------->|-------------------->| success()            |                  |
-   |<-----------------------|---------------------| подтверждение (view) |                  |
+public/index.php
+   |  autoload, session_start, APP_DEBUG
+   v
+Application (src/Core)  - создаёт объекты и запускает запрос
+   |-- Router            routes.csv -> [контроллер, метод]; 404 / 405
+   |-- View              render(): шаблон + layout, общие данные (share)
+   |
+   |-- HomeController      <- View, PageData
+   |-- CatalogController   <- View, ProductRepository, CategoryRepository
+   |-- CartController      <- View, CartService
+   |-- CheckoutController  <- View, CartService, DeliveryMethodRepository,
+   |                          OrderService, OrderRepository
+   |-- ErrorController     <- View
+   |     (все наследуют App\Core\Controller: flash(), redirect())
+   |
+   |-- CartService         <- массив хранилища ($_SESSION), ProductRepository
+   |-- OrderService        <- OrderRepository, DeliveryMethodRepository
+   |-- OrderValidator      <- список способов доставки
+   |
+   |-- ProductRepository   <- products.json, CategoryRepository
+   |-- CategoryRepository  <- categories.json
+   |-- DeliveryMethodRepository <- delivery_methods.json
+   |-- OrderRepository     <- orders.json (начальные данные orders_seed.json)
+   |
+   `-- Модели: Product, Category, DeliveryMethod, CheckoutData, Order, PageData
 ```
 
-Redirect после POST нужен, чтобы обновление страницы подтверждения не создавало заказ повторно.
+Путь запроса: `Router` -> контроллер -> сервис, репозиторий или валидатор -> модель -> `View::render()` -> шаблон и `layout.php`.
 
-## Кто за что отвечает
+## Структура
 
-- **Controller** принимает запрос, вызывает валидатор и сервис, выбирает представление и решает, создавать заказ или нет.
-- **OrderValidator** только проверяет данные и ничего не сохраняет.
-- **OrderService** собирает заказ из корзины и данных формы и очищает корзину.
-- **OrderRepository** знает формат хранения (JSON).
-- **View** показывает ошибки и введённые значения и не принимает решений.
+```
+public/              index.php, assets
+src/autoload.php     автозагрузка
+src/helpers.php      функция e()
+src/Core/            Application, Router, View, Controller, Csrf
+src/Controller/      Home, Catalog, Cart, Checkout, Error
+src/Model/           Product, Category, DeliveryMethod, CheckoutData, Order, CartService, PageData
+src/Repository/      Product, Category, DeliveryMethod, Order
+src/Service/         OrderService
+src/Validator/       OrderValidator
+views/               шаблоны (layout, home, catalog, cart, checkout, error)
+data/                routes.csv и остальные JSON/CSV из dataset
+tests/               проверки
+docs/                результаты проверки
+```
 
-## Валидация
+## Безопасность
 
-| Поле | Правило | Сообщение |
-|------|---------|-----------|
-| name | не пустое после `trim()`, 2–50 символов | «Введите имя» / «Имя должно быть от 2 до 50 символов» |
-| email | `FILTER_VALIDATE_EMAIL` | «Введите email» / «Проверьте email, он написан неверно» |
-| delivery | один из id из `delivery_methods.json` | «Выберите способ получения» / «Такого способа доставки нет» |
-| address | обязателен для курьера, минимум 5 символов | «Укажите адрес доставки» / «Адрес слишком короткий» |
-| comment | необязательное, до 300 символов | «Комментарий не длиннее 300 символов» |
+- Все выводимые значения экранируются через `e()` (`ENT_QUOTES`, UTF-8), в том числе значения, возвращаемые в форму после ошибки.
+- Состояние магазина меняется только через POST: `/cart/add`, `/cart/update`, `/cart/remove`, `/checkout`. GET на эти адреса возвращает 405.
+- После POST выполняется redirect (302), повторное обновление страницы не повторяет действие.
+- Количество проверяется как целое число больше нуля, неизвестный id товара даёт 404 или сообщение об ошибке.
+- В форме заказа есть CSRF-токен.
+- Адрес возврата после добавления в корзину принимается только если он начинается с одного `/`.
+- В Git нет паролей и ключей, `.env`, логи и `data/orders.json` добавлены в `.gitignore`.
 
-Введённые значения возвращаются в форму через `htmlspecialchars()`.
+## Ограничения проекта
 
-## Обработка ошибок
+Это учебная версия, а не production-решение:
 
-- ошибки формы -> статус 422, форма с сообщениями у каждого поля;
-- неверный или отсутствующий CSRF-токен -> статус 403, форма с сообщением;
-- пустая корзина на `/checkout` -> redirect на `/cart` с сообщением;
-- `orders.json` повреждён -> статус 500, сообщение в форме, файл не перезаписывается, корзина не очищается;
-- запись в файл идёт под блокировкой `flock`, чтобы два запроса не испортили файл;
-- `/checkout/success` без недавно оформленного заказа -> redirect на `/catalog`.
-
-## CSRF
-
-Токен создаётся `Csrf::token()`, хранится в `$_SESSION['csrf_token']`, передаётся в скрытом поле `_token` и проверяется в `Csrf::check()` через `hash_equals`. Токен добавлен только в форму заказа. Формы корзины из работы 9 его пока не используют, их можно доработать так же.
+- данные хранятся в JSON-файлах, а не в базе данных. Конкурентная запись защищена только блокировкой файла.
+- нет авторизации и личного кабинета, заказ не привязан к пользователю.
+- CSRF-токен есть только в форме заказа. Формы корзины его не используют.
+- нет оплаты и отправки писем, подтверждение заказа показывается только на странице.
+- нет склада: остаток товара не уменьшается при заказе.
+- нет пагинации каталога и кэширования, каждый запрос заново читает JSON.
+- маршруты задаются точными адресами в `routes.csv`, параметры передаются через query string.
+- нет Composer, автозагрузка своя, учебная.
+- нет юнит-тестов на PHPUnit, проверки сделаны простыми скриптами.
+- для боевого запуска нужен настоящий веб-сервер, HTTPS, настройки cookie сессии (`Secure`, `HttpOnly`, `SameSite`) и `APP_DEBUG=0`.
 
 Результаты проверки — в `docs/check.md`.
