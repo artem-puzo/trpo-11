@@ -4,3 +4,7 @@ GET;/catalog;CatalogController;index
 GET;/about;HomeController;about
 GET;/missing;ErrorController;notFound
 GET;/product;CatalogController;show
+GET;/cart;CartController;index
+POST;/cart/add;CartController;add
+POST;/cart/update;CartController;update
+POST;/cart/remove;CartController;remove

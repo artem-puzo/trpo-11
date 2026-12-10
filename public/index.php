@@ -5,7 +5,9 @@ use App\Core\Router;
 use App\Core\View;
 use App\Controller\HomeController;
 use App\Controller\CatalogController;
+use App\Controller\CartController;
 use App\Controller\ErrorController;
+use App\Model\CartService;
 use App\Model\PageData;
 use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;
@@ -13,6 +15,9 @@ use App\Repository\ProductRepository;
 $root = dirname(__DIR__);
 
 require_once $root . '/src/autoload.php';
+
+// session запускаем один раз здесь, а не в представлениях
+session_start();
 
 $router = new Router($root . '/data/routes.csv');
 $view = new View($root . '/views');
@@ -22,10 +27,23 @@ $pages = new PageData($root . '/data/pages.json');
 $categoryRepository = new CategoryRepository($root . '/data/categories.json');
 $productRepository = new ProductRepository($root . '/data/products.json', $categoryRepository);
 
+$cart = new CartService($_SESSION, $productRepository);
+
+// flash-сообщение показывается один раз: забираем его из сессии и сразу удаляем
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
+
+// эти данные нужны в layout на каждой странице
+$view->share([
+    'cartCount' => $cart->count(),
+    'flash' => $flash,
+]);
+
 // у каждого контроллера свои зависимости, поэтому собираем их вручную
 $controllers = [
     'HomeController' => fn() => new HomeController($view, $pages),
     'CatalogController' => fn() => new CatalogController($view, $pages, $productRepository, $categoryRepository),
+    'CartController' => fn() => new CartController($view, $pages, $cart),
     'ErrorController' => fn() => new ErrorController($view, $pages),
 ];
 
