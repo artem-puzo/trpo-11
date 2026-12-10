@@ -2,6 +2,8 @@
 
 namespace App\Core;
 
+use RuntimeException;
+
 class View
 {
     private string $viewsDir;
@@ -22,9 +24,7 @@ class View
         $file = $this->viewsDir . '/' . $template . '.php';
 
         if (!is_file($file)) {
-            http_response_code(500);
-            echo 'Шаблон не найден: ' . e($template);
-            return;
+            throw new RuntimeException('Шаблон не найден: ' . $template);
         }
 
         extract(array_merge($this->shared, $data));
